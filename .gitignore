@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Claude Code local state
+.claude/logs/
+.claude/settings.local.json
+
+# Input PDFs and generated output (too large / not source code)
+input/*.pdf
+input/Archive/
+out/*.xlsx
+out/*.csv
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+*.swp

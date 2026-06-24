@@ -1,0 +1,100 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m pytest*)",
+      "Bash(pytest*)",
+      "Bash(pip install*)",
+      "Bash(pip show*)",
+      "Bash(python -m pip*)",
+      "Bash(python -c*)",
+      "Bash(python -m pdf_to_excel*)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/guard-python-patterns.js" },
+          { "type": "command", "command": "node .claude/hooks/session-logger.js PreToolUse Write" }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/guard-python-patterns.js" },
+          { "type": "command", "command": "node .claude/hooks/session-logger.js PreToolUse Edit" }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/session-logger.js PreToolUse Bash" }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/session-logger.js PreToolUse Agent" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=(process.env.CLAUDE_TOOL_INPUT_FILE_PATH||'').replace(/\\\\\\\\/g,'/'); if(p.endsWith('/extractor.py') && p.includes('/src/pdf_to_excel/')) { process.stderr.write('[HOOK] New extractor written.\\nRemember to:\\n  1. Register in src/pdf_to_excel/registry.py: REGISTRY[\\\"<sourceId>\\\"] = <SourceId>Extractor\\n  2. Add a corresponding excel_writer.py via /gen-extractor or excel-writer-builder agent\\n  3. Drop a sample PDF into tests/fixtures/<sourceId>.pdf\\n'); }\""
+          },
+          {
+            "type": "command",
+            "command": "node -e \"const p=(process.env.CLAUDE_TOOL_INPUT_FILE_PATH||'').replace(/\\\\\\\\/g,'/'); if(p.endsWith('/excel_writer.py') && p.includes('/src/pdf_to_excel/')) { process.stderr.write('[HOOK] New Excel writer written. Verify openpyxl is declared in pyproject.toml.\\n'); }\""
+          },
+          {
+            "type": "command",
+            "command": "node -e \"const p=(process.env.CLAUDE_TOOL_INPUT_FILE_PATH||'').replace(/\\\\\\\\/g,'/'); if(p.includes('/src/pdf_to_excel/') && p.endsWith('/models.py')) { process.stderr.write('[HOOK] models.py written. Verify: every record uses @dataclass(frozen=True); money fields are Decimal; date fields are date/datetime.\\n'); }\""
+          },
+          { "type": "command", "command": "node .claude/hooks/session-logger.js PostToolUse Write" }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=(process.env.CLAUDE_TOOL_INPUT_FILE_PATH||'').replace(/\\\\\\\\/g,'/'); if(p.endsWith('/registry.py')) { process.stderr.write('[HOOK] registry.py updated. Verify the new source key matches the Extractor.source_id class attribute.\\n'); }\""
+          },
+          { "type": "command", "command": "node .claude/hooks/session-logger.js PostToolUse Edit" }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/session-logger.js PostToolUse Bash" }
+        ]
+      },
+      {
+        "matcher": "Grep",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/session-logger.js PostToolUse Grep" }
+        ]
+      },
+      {
+        "matcher": "Glob",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/session-logger.js PostToolUse Glob" }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/session-logger.js PostToolUse Agent" }
+        ]
+      }
+    ]
+  }
+}
